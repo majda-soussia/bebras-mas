@@ -1,0 +1,14 @@
+﻿data/*
+!data/README.md
+*.xlsx
+*.xls
+*.csv
+.env
+*.key
+secrets/
+.venv/
+__pycache__/
+.pytest_cache/
+*.pbix
+*.bak
+backup/

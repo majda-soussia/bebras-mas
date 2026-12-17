@@ -1,0 +1,5 @@
+﻿pytest
+pyyaml
+pandas
+scikit-learn
+scipy
