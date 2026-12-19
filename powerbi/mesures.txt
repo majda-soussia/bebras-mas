@@ -1,0 +1,65 @@
+[_Mesures_BERBAS] 01. Nb Établissements Participants = 
+        DISTINCTCOUNT(fact_score_equipe[etablissement_id])
+
+[_Mesures_BERBAS] 02. Nb Équipes Uniques = 
+        DISTINCTCOUNT(fact_score_equipe[id_equipe])
+
+[_Mesures_BERBAS] 03. Nb Candidats Uniques = 
+        DISTINCTCOUNT(dim_candidat[id_candidat])
+
+[_Mesures_BERBAS] 06. Score Moyen Équipe = 
+        AVERAGE(fact_score_equipe[score_total_equipe])
+
+[_Mesures_BERBAS] 07. Score Médian Équipe = 
+        MEDIAN(fact_score_equipe[score_total_equipe])
+
+[_Mesures_BERBAS] 08. Écart-Type Score Équipe = 
+        STDEV.P(fact_score_equipe[score_total_equipe])
+
+[_Mesures_BERBAS] 09. Score Moyen par Tâche = 
+        AVERAGE(fact_score_tache[score_task])
+
+[_Mesures_BERBAS] 10. Taux de Réussite Tâche (> 0 pt) = 
+        DIVIDE(
+            CALCULATE(COUNTROWS(fact_score_tache), fact_score_tache[score_task] > 0),
+            COUNTROWS(fact_score_tache),
+            0
+        )
+
+[_Mesures_BERBAS] 11. Score Moyen Compétence = 
+        AVERAGE(fact_competence_candidat[score_competence])
+
+[_Mesures_BERBAS] 15. % Données Compétences Imputées = 
+        DIVIDE(
+            CALCULATE(COUNTROWS(fact_competence_candidat), fact_competence_candidat[est_impute] = TRUE()),
+            COUNTROWS(fact_competence_candidat),
+            0
+        )
+
+[_Mesures_BERBAS] 04. Taille Moyenne Équipe = 
+        DIVIDE([03. Nb Candidats Uniques], [02. Nb Équipes Uniques], 0)
+
+[_Mesures_BERBAS] 05. % Participation Binômes = 
+        DIVIDE(
+            CALCULATE([02. Nb Équipes Uniques], dim_equipe[type_participation] = "Binôme"),
+            [02. Nb Équipes Uniques],
+            0
+        )
+
+[_Mesures_BERBAS] 12. Indice Maîtrise Abstraction & Modélisation = 
+        CALCULATE(
+            [11. Score Moyen Compétence],
+            dim_competence[code_colonne] = "abstraction_and_modeling"
+        )
+
+[_Mesures_BERBAS] 13. Score Moyen Bonne Connectivité = 
+        CALCULATE(
+            [06. Score Moyen Équipe],
+            fact_connectivite[etat_connectivite] = "Bonne"
+        )
+
+[_Mesures_BERBAS] 14. Écart Score Connectivité (Bonne - Mauvaise) = 
+        VAR ScoreBonne = [13. Score Moyen Bonne Connectivité]
+        VAR ScoreMauvaise = CALCULATE([06. Score Moyen Équipe], fact_connectivite[etat_connectivite] = "Mauvaise")
+        RETURN
+        ScoreBonne - ScoreMauvaise

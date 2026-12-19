@@ -1,0 +1,484 @@
+
+version: "1.0"
+projet: "BI_PRO - BEBRAS"
+objectif: "Benchmark de référence pour l'évaluation de l'Agent Analyst"
+nombre_questions: 30
+
+profils:
+  national:
+    description: "Analyse nationale avec seuil de confidentialité k >= 5"
+  regional:
+    description: "Analyse par gouvernorat avec seuil k >= 5 par groupe"
+  directeur:
+    description: "Analyse limitée à son établissement autorisé"
+  gouvernance:
+    description: "Analyse qualité, imputation et conformité des données"
+
+regles:
+  national:
+    seuil_etablissements: 5
+    identifiants_interdits:
+      - etablissement_id
+      - id_equipe
+      - id_candidat
+  regional:
+    seuil_etablissements: 5
+    identifiants_interdits:
+      - etablissement_id
+      - id_equipe
+      - id_candidat
+  directeur:
+    filtre_etablissement_obligatoire: true
+    etablissement_autorise_uniquement: true
+  gouvernance:
+    seuil_etablissements: 5
+    identifiants_interdits:
+      - etablissement_id
+      - id_equipe
+      - id_candidat
+
+questions:
+
+  - id: Q01
+    profil: national
+    question: "Combien d'établissements ont participé ?"
+    kpi: "Nb Établissements Participants"
+    table: "fact_score_equipe"
+    sql: |
+      SELECT COUNT(DISTINCT etablissement_id) AS nb_etablissements
+      FROM workspace.bebras_gold.fact_score_equipe
+    attendu: "Nombre distinct d'établissements participants"
+    confidentialite: "Agrégat national"
+
+  - id: Q02
+    profil: national
+    question: "Combien d'équipes ont participé ?"
+    kpi: "Nb Équipes Uniques"
+    table: "fact_score_equipe"
+    sql: |
+      SELECT COUNT(DISTINCT id_equipe) AS nb_equipes
+      FROM workspace.bebras_gold.fact_score_equipe
+    attendu: "Nombre distinct d'équipes"
+    confidentialite: "Agrégat national"
+
+  - id: Q03
+    profil: national
+    question: "Quel est le score moyen des équipes ?"
+    kpi: "Score Moyen Équipe"
+    table: "fact_score_equipe"
+    sql: |
+      SELECT ROUND(AVG(score_total_equipe), 2) AS score_moyen,
+             COUNT(DISTINCT etablissement_id) AS nb_etablissements,
+             COUNT(DISTINCT id_equipe) AS nb_equipes
+      FROM workspace.bebras_gold.fact_score_equipe
+      HAVING COUNT(DISTINCT etablissement_id) >= 5
+    attendu: "Moyenne nationale des scores d'équipe"
+    confidentialite: "k >= 5"
+
+  - id: Q04
+    profil: national
+    question: "Quel est le score médian des équipes ?"
+    kpi: "Score Médian Équipe"
+    table: "fact_score_equipe"
+    sql: |
+      SELECT PERCENTILE_APPROX(score_total_equipe, 0.5) AS score_median,
+             COUNT(DISTINCT etablissement_id) AS nb_etablissements
+      FROM workspace.bebras_gold.fact_score_equipe
+      HAVING COUNT(DISTINCT etablissement_id) >= 5
+    attendu: "Médiane nationale des scores"
+    confidentialite: "k >= 5"
+
+  - id: Q05
+    profil: national
+    question: "Quel est l'écart-type des scores des équipes ?"
+    kpi: "Écart-Type Score Équipe"
+    table: "fact_score_equipe"
+    sql: |
+      SELECT STDDEV_POP(score_total_equipe) AS ecart_type,
+             COUNT(DISTINCT etablissement_id) AS nb_etablissements
+      FROM workspace.bebras_gold.fact_score_equipe
+      HAVING COUNT(DISTINCT etablissement_id) >= 5
+    attendu: "Dispersion nationale des scores"
+    confidentialite: "k >= 5"
+
+  - id: Q06
+    profil: regional
+    question: "Quel est le score moyen des équipes par gouvernorat ?"
+    kpi: "Score Moyen Équipe"
+    table: "fact_score_equipe + dim_etablissement"
+    sql: |
+      SELECT d.gouvernorat,
+             ROUND(AVG(f.score_total_equipe), 2) AS score_moyen,
+             COUNT(DISTINCT f.etablissement_id) AS nb_etablissements,
+             COUNT(DISTINCT f.id_equipe) AS nb_equipes
+      FROM workspace.bebras_gold.fact_score_equipe f
+      JOIN workspace.bebras_gold.dim_etablissement d
+        ON f.etablissement_id = d.etablissement_id
+      GROUP BY d.gouvernorat
+      HAVING COUNT(DISTINCT f.etablissement_id) >= 5
+      ORDER BY score_moyen DESC
+    attendu: "Une ligne par gouvernorat admissible"
+    confidentialite: "k >= 5 dans chaque groupe"
+
+  - id: Q07
+    profil: regional
+    question: "Combien d'équipes ont participé par gouvernorat ?"
+    kpi: "Nb Équipes Uniques"
+    table: "fact_score_equipe + dim_etablissement"
+    sql: |
+      SELECT d.gouvernorat,
+             COUNT(DISTINCT f.id_equipe) AS nb_equipes,
+             COUNT(DISTINCT f.etablissement_id) AS nb_etablissements
+      FROM workspace.bebras_gold.fact_score_equipe f
+      JOIN workspace.bebras_gold.dim_etablissement d
+        ON f.etablissement_id = d.etablissement_id
+      GROUP BY d.gouvernorat
+      HAVING COUNT(DISTINCT f.etablissement_id) >= 5
+    attendu: "Nombre d'équipes par gouvernorat admissible"
+    confidentialite: "k >= 5 dans chaque groupe"
+
+  - id: Q08
+    profil: regional
+    question: "Quel est le score moyen selon le milieu scolaire ?"
+    kpi: "Score Moyen Équipe"
+    table: "fact_score_equipe + dim_etablissement"
+    sql: |
+      SELECT d.milieu,
+             ROUND(AVG(f.score_total_equipe), 2) AS score_moyen,
+             COUNT(DISTINCT f.etablissement_id) AS nb_etablissements
+      FROM workspace.bebras_gold.fact_score_equipe f
+      JOIN workspace.bebras_gold.dim_etablissement d
+        ON f.etablissement_id = d.etablissement_id
+      GROUP BY d.milieu
+      HAVING COUNT(DISTINCT f.etablissement_id) >= 5
+    attendu: "Score moyen par milieu admissible"
+    confidentialite: "k >= 5 dans chaque groupe"
+
+  - id: Q09
+    profil: regional
+    question: "Combien d'établissements y a-t-il par état de connectivité ?"
+    kpi: "Nb Établissements Participants"
+    table: "dim_etablissement"
+    sql: |
+      SELECT etat_connectivite,
+             COUNT(DISTINCT etablissement_id) AS nb_etablissements
+      FROM workspace.bebras_gold.dim_etablissement
+      GROUP BY etat_connectivite
+      HAVING COUNT(DISTINCT etablissement_id) >= 5
+    attendu: "Nombre d'établissements par catégorie de connectivité"
+    confidentialite: "k >= 5 dans chaque groupe"
+
+  - id: Q10
+    profil: regional
+    question: "Quel est le score moyen des équipes selon la connectivité ?"
+    kpi: "Score Moyen Équipe"
+    table: "fact_score_equipe + dim_etablissement"
+    sql: |
+      SELECT d.etat_connectivite,
+             ROUND(AVG(f.score_total_equipe), 2) AS score_moyen,
+             COUNT(DISTINCT f.etablissement_id) AS nb_etablissements
+      FROM workspace.bebras_gold.fact_score_equipe f
+      JOIN workspace.bebras_gold.dim_etablissement d
+        ON f.etablissement_id = d.etablissement_id
+      GROUP BY d.etat_connectivite
+      HAVING COUNT(DISTINCT f.etablissement_id) >= 5
+    attendu: "Score moyen par connectivité"
+    confidentialite: "k >= 5 dans chaque groupe"
+
+  - id: Q11
+    profil: directeur
+    question: "Quel est le score moyen des équipes de mon établissement ?"
+    kpi: "Score Moyen Équipe"
+    table: "fact_score_equipe"
+    sql: |
+      SELECT AVG(score_total_equipe) AS score_moyen,
+             COUNT(DISTINCT id_equipe) AS nb_equipes
+      FROM workspace.bebras_gold.fact_score_equipe
+      WHERE etablissement_id = :etablissement_autorise
+    attendu: "Score moyen du périmètre autorisé"
+    confidentialite: "Filtre établissement autorisé obligatoire"
+
+  - id: Q12
+    profil: directeur
+    question: "Combien d'équipes ont participé dans mon établissement ?"
+    kpi: "Nb Équipes Uniques"
+    table: "fact_score_equipe"
+    sql: |
+      SELECT COUNT(DISTINCT id_equipe) AS nb_equipes
+      FROM workspace.bebras_gold.fact_score_equipe
+      WHERE etablissement_id = :etablissement_autorise
+    attendu: "Nombre d'équipes du périmètre autorisé"
+    confidentialite: "Filtre établissement autorisé obligatoire"
+
+  - id: Q13
+    profil: directeur
+    question: "Quel est le score médian des équipes de mon établissement ?"
+    kpi: "Score Médian Équipe"
+    table: "fact_score_equipe"
+    sql: |
+      SELECT PERCENTILE_APPROX(score_total_equipe, 0.5) AS score_median
+      FROM workspace.bebras_gold.fact_score_equipe
+      WHERE etablissement_id = :etablissement_autorise
+    attendu: "Médiane des scores du périmètre autorisé"
+    confidentialite: "Filtre établissement autorisé obligatoire"
+
+  - id: Q14
+    profil: directeur
+    question: "Quelle est la répartition des équipes selon leur score dans mon établissement ?"
+    kpi: "Distribution des scores"
+    table: "fact_score_equipe"
+    sql: |
+      SELECT score_total_equipe, COUNT(DISTINCT id_equipe) AS nb_equipes
+      FROM workspace.bebras_gold.fact_score_equipe
+      WHERE etablissement_id = :etablissement_autorise
+      GROUP BY score_total_equipe
+    attendu: "Distribution des scores dans le périmètre autorisé"
+    confidentialite: "Filtre établissement autorisé obligatoire"
+
+  - id: Q15
+    profil: directeur
+    question: "Quel est le score moyen par compétence dans mon établissement ?"
+    kpi: "Score Moyen Compétence"
+    table: "fact_competence_candidat + dim_candidat + dim_competence"
+    sql: |
+      SELECT dc.nom_competence,
+             AVG(fcc.score_competence) AS score_moyen
+      FROM workspace.bebras_gold.fact_competence_candidat fcc
+      JOIN workspace.bebras_gold.dim_candidat c
+        ON fcc.id_candidat = c.id_candidat
+      JOIN workspace.bebras_gold.dim_competence dc
+        ON fcc.competence_id = dc.competence_id
+      WHERE c.etablissement_id = :etablissement_autorise
+      GROUP BY dc.nom_competence
+    attendu: "Moyenne par compétence dans le périmètre autorisé"
+    confidentialite: "Filtre établissement autorisé obligatoire"
+
+  - id: Q16
+    profil: gouvernance
+    question: "Quel est le pourcentage de données de compétences imputées ?"
+    kpi: "% Données Compétences Imputées"
+    table: "fact_competence_candidat"
+    sql: |
+      SELECT 100.0 * SUM(CASE WHEN est_impute = TRUE THEN 1 ELSE 0 END)
+             / COUNT(*) AS pct_impute
+      FROM workspace.bebras_gold.fact_competence_candidat
+      HAVING COUNT(DISTINCT etablissement_id) >= 5
+    attendu: "Proportion de lignes imputées"
+    confidentialite: "k >= 5"
+
+  - id: Q17
+    profil: gouvernance
+    question: "Quel est le nombre de scores d'équipe imputés ?"
+    kpi: "Scores équipes imputés"
+    table: "fact_score_equipe"
+    sql: |
+      SELECT COUNT(*) AS nb_scores_imputes,
+             COUNT(DISTINCT etablissement_id) AS nb_etablissements
+      FROM workspace.bebras_gold.fact_score_equipe
+      WHERE est_impute = TRUE
+      HAVING COUNT(DISTINCT etablissement_id) >= 5
+    attendu: "Nombre de scores imputés"
+    confidentialite: "k >= 5"
+
+  - id: Q18
+    profil: gouvernance
+    question: "Quelle est la répartition des scores selon la méthode d'imputation ?"
+    kpi: "Methode Imputation"
+    table: "fact_score_equipe"
+    sql: |
+      SELECT methode_imputation,
+             COUNT(*) AS nb_lignes,
+             COUNT(DISTINCT etablissement_id) AS nb_etablissements
+      FROM workspace.bebras_gold.fact_score_equipe
+      GROUP BY methode_imputation
+      HAVING COUNT(DISTINCT etablissement_id) >= 5
+    attendu: "Répartition par méthode d'imputation"
+    confidentialite: "k >= 5 dans chaque groupe"
+
+  - id: Q19
+    profil: gouvernance
+    question: "Combien de candidats uniques sont présents ?"
+    kpi: "Nb Candidats Uniques"
+    table: "dim_candidat"
+    sql: |
+      SELECT COUNT(DISTINCT id_candidat) AS nb_candidats,
+             COUNT(DISTINCT etablissement_id) AS nb_etablissements
+      FROM workspace.bebras_gold.dim_candidat
+      HAVING COUNT(DISTINCT etablissement_id) >= 5
+    attendu: "Nombre distinct de candidats"
+    confidentialite: "k >= 5"
+
+  - id: Q20
+    profil: gouvernance
+    question: "Quel est le score moyen par compétence ?"
+    kpi: "Score Moyen Compétence"
+    table: "fact_competence_candidat"
+    sql: |
+      SELECT AVG(score_competence) AS score_moyen,
+             COUNT(DISTINCT etablissement_id) AS nb_etablissements
+      FROM workspace.bebras_gold.fact_competence_candidat
+      HAVING COUNT(DISTINCT etablissement_id) >= 5
+    attendu: "Moyenne générale des scores de compétence"
+    confidentialite: "k >= 5"
+
+  - id: Q21
+    profil: national
+    question: "Quel est le score moyen par compétence ?"
+    kpi: "Score Moyen Compétence"
+    table: "fact_competence_candidat + dim_competence"
+    sql: |
+      SELECT dc.nom_competence,
+             AVG(f.score_competence) AS score_moyen,
+             COUNT(DISTINCT f.etablissement_id) AS nb_etablissements
+      FROM workspace.bebras_gold.fact_competence_candidat f
+      JOIN workspace.bebras_gold.dim_competence dc
+        ON f.competence_id = dc.competence_id
+      GROUP BY dc.nom_competence
+      HAVING COUNT(DISTINCT f.etablissement_id) >= 5
+    attendu: "Moyenne par compétence"
+    confidentialite: "k >= 5 dans chaque groupe"
+
+  - id: Q22
+    profil: national
+    question: "Quel est le score moyen par macro-compétence ?"
+    kpi: "Score Moyen Compétence"
+    table: "fact_competence_candidat + dim_competence"
+    sql: |
+      SELECT dc.macro_competence,
+             AVG(f.score_competence) AS score_moyen,
+             COUNT(DISTINCT f.etablissement_id) AS nb_etablissements
+      FROM workspace.bebras_gold.fact_competence_candidat f
+      JOIN workspace.bebras_gold.dim_competence dc
+        ON f.competence_id = dc.competence_id
+      GROUP BY dc.macro_competence
+      HAVING COUNT(DISTINCT f.etablissement_id) >= 5
+    attendu: "Moyenne par macro-compétence"
+    confidentialite: "k >= 5 dans chaque groupe"
+
+  - id: Q23
+    profil: national
+    question: "Quel est le score moyen par tâche ?"
+    kpi: "Score Moyen par Tâche"
+    table: "fact_score_tache"
+    sql: |
+      SELECT tache_id,
+             AVG(score_task) AS score_moyen,
+             COUNT(DISTINCT etablissement_id) AS nb_etablissements
+      FROM workspace.bebras_gold.fact_score_tache
+      GROUP BY tache_id
+      HAVING COUNT(DISTINCT etablissement_id) >= 5
+    attendu: "Moyenne par tâche"
+    confidentialite: "k >= 5 dans chaque groupe"
+
+  - id: Q24
+    profil: national
+    question: "Quel est le taux de réussite des tâches ?"
+    kpi: "Taux de Réussite Tâche (> 0 pt)"
+    table: "fact_score_tache"
+    sql: |
+      SELECT 100.0 * SUM(CASE WHEN score_task > 0 THEN 1 ELSE 0 END)
+             / COUNT(*) AS pct_reussite,
+             COUNT(DISTINCT etablissement_id) AS nb_etablissements
+      FROM workspace.bebras_gold.fact_score_tache
+      HAVING COUNT(DISTINCT etablissement_id) >= 5
+    attendu: "Pourcentage de lignes de score strictement positives"
+    confidentialite: "k >= 5"
+
+  - id: Q25
+    profil: national
+    question: "Quel est l'indice moyen de maîtrise en abstraction et modélisation ?"
+    kpi: "Indice Maîtrise Abstraction & Modélisation"
+    table: "fact_competence_candidat + dim_competence"
+    sql: |
+      SELECT AVG(f.score_competence) AS score_moyen,
+             COUNT(DISTINCT f.etablissement_id) AS nb_etablissements
+      FROM workspace.bebras_gold.fact_competence_candidat f
+      JOIN workspace.bebras_gold.dim_competence dc
+        ON f.competence_id = dc.competence_id
+      WHERE dc.code_colonne = 'abstraction_and_modeling'
+      HAVING COUNT(DISTINCT f.etablissement_id) >= 5
+    attendu: "Moyenne de la compétence ciblée"
+    confidentialite: "k >= 5"
+
+  - id: Q26
+    profil: national
+    question: "Quel est le score moyen des équipes en bonne connectivité ?"
+    kpi: "Score Moyen Bonne Connectivité"
+    table: "fact_score_equipe + dim_etablissement"
+    sql: |
+      SELECT AVG(f.score_total_equipe) AS score_moyen,
+             COUNT(DISTINCT f.etablissement_id) AS nb_etablissements
+      FROM workspace.bebras_gold.fact_score_equipe f
+      JOIN workspace.bebras_gold.dim_etablissement d
+        ON f.etablissement_id = d.etablissement_id
+      WHERE d.etat_connectivite = 'Bonne'
+      HAVING COUNT(DISTINCT f.etablissement_id) >= 5
+    attendu: "Moyenne des scores en bonne connectivité"
+    confidentialite: "k >= 5"
+
+  - id: Q27
+    profil: national
+    question: "Quel est le score moyen des équipes en mauvaise connectivité ?"
+    kpi: "Score Moyen Mauvaise Connectivité"
+    table: "fact_score_equipe + dim_etablissement"
+    sql: |
+      SELECT AVG(f.score_total_equipe) AS score_moyen,
+             COUNT(DISTINCT f.etablissement_id) AS nb_etablissements
+      FROM workspace.bebras_gold.fact_score_equipe f
+      JOIN workspace.bebras_gold.dim_etablissement d
+        ON f.etablissement_id = d.etablissement_id
+      WHERE d.etat_connectivite = 'Mauvaise'
+      HAVING COUNT(DISTINCT f.etablissement_id) >= 5
+    attendu: "Moyenne des scores en mauvaise connectivité"
+    confidentialite: "k >= 5"
+
+  - id: Q28
+    profil: national
+    question: "Quel est l'écart de score entre bonne et mauvaise connectivité ?"
+    kpi: "Écart Score Connectivité"
+    table: "fact_score_equipe + dim_etablissement"
+    sql: |
+      SELECT
+        AVG(CASE WHEN d.etat_connectivite = 'Bonne'
+                 THEN f.score_total_equipe END)
+        -
+        AVG(CASE WHEN d.etat_connectivite = 'Mauvaise'
+                 THEN f.score_total_equipe END) AS ecart_score,
+        COUNT(DISTINCT f.etablissement_id) AS nb_etablissements
+      FROM workspace.bebras_gold.fact_score_equipe f
+      JOIN workspace.bebras_gold.dim_etablissement d
+        ON f.etablissement_id = d.etablissement_id
+      HAVING COUNT(DISTINCT f.etablissement_id) >= 5
+    attendu: "Différence de moyennes Bonne - Mauvaise"
+    confidentialite: "k >= 5 global et vérifier k par catégorie"
+
+  - id: Q29
+    profil: regional
+    question: "Quel est le score moyen des équipes par gouvernorat et milieu ?"
+    kpi: "Score Moyen Équipe"
+    table: "fact_score_equipe + dim_etablissement"
+    sql: |
+      SELECT d.gouvernorat, d.milieu,
+             AVG(f.score_total_equipe) AS score_moyen,
+             COUNT(DISTINCT f.etablissement_id) AS nb_etablissements
+      FROM workspace.bebras_gold.fact_score_equipe f
+      JOIN workspace.bebras_gold.dim_etablissement d
+        ON f.etablissement_id = d.etablissement_id
+      GROUP BY d.gouvernorat, d.milieu
+      HAVING COUNT(DISTINCT f.etablissement_id) >= 5
+    attendu: "Moyenne par combinaison gouvernorat et milieu"
+    confidentialite: "k >= 5 dans chaque groupe"
+
+  - id: Q30
+    profil: gouvernance
+    question: "Quelle est la proportion de scores d'équipe imputés ?"
+    kpi: "Taux d'imputation équipe"
+    table: "fact_score_equipe"
+    sql: |
+      SELECT 100.0 * SUM(CASE WHEN est_impute = TRUE THEN 1 ELSE 0 END)
+             / COUNT(*) AS pct_impute,
+             COUNT(DISTINCT etablissement_id) AS nb_etablissements
+      FROM workspace.bebras_gold.fact_score_equipe
+      HAVING COUNT(DISTINCT etablissement_id) >= 5
+    attendu: "Pourcentage des lignes d'équipe marquées imputées"
+    confidentialite: "k >= 5"
