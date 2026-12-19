@@ -1,126 +1,76 @@
-
-version: "1.0"
+version: "2.0"
 projet: "BEBRAS Tunisie"
-description: "Ontologie métier pour l'analyse BI des résultats Bebras"
+description: "Ontologie métier complète alignée sur workspace.bebras_gold (6 dimensions, 5 faits, 1 synthèse KPI)"
+schema: "workspace.bebras_gold"
 
-concepts:
+tables:
+  dimensions:
+    dim_temps:
+      cle: annee_id
+      attributs: [annee, campagne_libelle]
+    dim_etablissement:
+      cle: etablissement_id
+      attributs: [gouvernorat, milieu, etat_connectivite, couverture_internet]
+      note: "Source unique de vérité pour etat_connectivite (1 ligne par établissement)."
+    dim_tache:
+      cle: tache_id
+      attributs: [nom_tache]
+    dim_competence:
+      cle: competence_id
+      attributs: [code_colonne, nom_competence, macro_competence]
+    dim_equipe:
+      cle: id_equipe
+      attributs: [etablissement_id, categorie, nb_membres]
+      note: "Binôme défini par nb_membres = 2."
+    dim_candidat:
+      cle: id_candidat
+      attributs: [id_equipe, etablissement_id]
 
-  etablissement:
-    description: "Structure scolaire participant au concours"
-    table: "workspace.bebras_gold.dim_etablissement"
-    identifiant: "etablissement_id"
-    attributs:
-      - gouvernorat
-      - milieu
-      - etat_connectivite
-      - couverture_internet
+  faits:
+    fact_connectivite:
+      grain: "établissement x année"
+      colonnes: [etablissement_id, annee_id, etat_connectivite, couverture_internet, est_impute, methode_imputation]
+      alerte: "Contient 2 établissements présents sur 2 années (2016/2017) : ne pas joindre directement pour des scores d'équipes."
+    fact_score_equipe:
+      grain: "équipe unique (anti-double comptage binômes)"
+      colonnes: [id_equipe, etablissement_id, score_total_equipe, est_impute, methode_imputation]
+    fact_score_tache:
+      grain: "équipe x tâche"
+      colonnes: [id_equipe, etablissement_id, tache_id, score_task, est_impute]
+    fact_competence_candidat:
+      grain: "candidat x compétence"
+      colonnes: [id_candidat, etablissement_id, competence_id, score_competence, est_impute, methode_imputation]
+    fact_competence_tache:
+      grain: "établissement x tâche x compétence"
+      colonnes: [etablissement_id, tache_id, competence_id, score_moyen_competence, nb_equipes, taux_imputation]
 
-  equipe:
-    description: "Groupe de participants dont le score est analysé"
-    table: "workspace.bebras_gold.fact_score_equipe"
-    identifiant: "id_equipe"
-    attributs:
-      - score_total_equipe
-      - est_impute
-      - methode_imputation
-    relation:
-      concept: "etablissement"
-      cle: "etablissement_id"
+  synthese:
+    gold_kpi_synthese_gouvernorat:
+      colonnes: [gouvernorat, milieu, etat_connectivite, nb_etablissements, nb_equipes, score_moyen_equipe, score_median_equipe, score_max_equipe]
 
-  candidat:
-    description: "Participant individuel au concours"
-    table: "workspace.bebras_gold.dim_candidat"
-    identifiant: "id_candidat"
-    relation:
-      concept: "etablissement"
-      cle: "etablissement_id"
-
-  competence:
-    description: "Compétence évaluée chez un candidat"
-    table: "workspace.bebras_gold.dim_competence"
-    identifiant: "competence_id"
-    attributs:
-      - nom_competence
-      - code_colonne
-      - macro_competence
-
-  score_competence:
-    description: "Score obtenu par un candidat pour une compétence"
-    table: "workspace.bebras_gold.fact_competence_candidat"
-    attributs:
-      - score_competence
-      - est_impute
-    relation_candidat:
-      concept: "candidat"
-      cle: "id_candidat"
-    relation_competence:
-      concept: "competence"
-      cle: "competence_id"
-    relation_etablissement:
-      concept: "etablissement"
-      cle: "etablissement_id"
-
-  tache:
-    description: "Exercice ou tâche du concours"
-    table: "workspace.bebras_gold.dim_tache"
-    identifiant: "tache_id"
-
-  score_tache:
-    description: "Score obtenu pour une tâche"
-    table: "workspace.bebras_gold.fact_score_tache"
-    attributs:
-      - score_task
-    relation_tache:
-      concept: "tache"
-      cle: "tache_id"
-    relation_etablissement:
-      concept: "etablissement"
-      cle: "etablissement_id"
-
-  connectivite:
-    description: "État de connectivité utilisé pour analyser les résultats"
-    table: "workspace.bebras_gold.fact_connectivite"
-    attributs:
-      - etat_connectivite
-    relation_etablissement:
-      concept: "etablissement"
-      cle: "etablissement_id"
+competences:
+  Sub-skills of RL/SR:
+    - {code: reformulating_problem, libelle: "Reformulation de problème"}
+    - {code: recursive, libelle: "Récursivité"}
+  Hypothetico-deductive reasoning:
+    - {code: abstraction_and_modeling, libelle: "Abstraction et modélisation"}
+    - {code: decomposition, libelle: "Décomposition"}
+    - {code: evaluating, libelle: "Évaluation"}
+    - {code: hypothesis_generation, libelle: "Génération d'hypothèses"}
+    - {code: heuristic_reasoning, libelle: "Raisonnement heuristique"}
+  Quantitative / Data analysis:
+    - {code: data_management_processing, libelle: "Traitement des données"}
+    - {code: data_management_representation, libelle: "Représentation des données"}
 
 regles_metier:
-
-  score_moyen_equipe:
-    description: "Moyenne des scores totaux des équipes"
-    table: "fact_score_equipe"
-    calcul: "AVG(score_total_equipe)"
-
-  score_moyen_competence:
-    description: "Moyenne des scores de compétence des candidats"
-    table: "fact_competence_candidat"
-    calcul: "AVG(score_competence)"
-
-  score_moyen_tache:
-    description: "Moyenne des scores par tâche"
-    table: "fact_score_tache"
-    calcul: "AVG(score_task)"
-
-  k_anonymat:
-    description: "Règle de confidentialité des agrégations nationales"
-    seuil: 5
-    condition: "COUNT(DISTINCT etablissement_id) >= 5"
-
-  confidentialite:
-    description: "Les identifiants bruts des établissements, équipes et candidats ne doivent pas être exposés dans les résultats nationaux"
-    identifiants_interdits:
-      - etablissement_id
-      - id_equipe
-      - id_candidat
+  source_unique_connectivite: "dim_etablissement.etat_connectivite (valeurs : Bonne, Mauvaise ; Inconnu exclu des KPI connectivité)"
+  definition_binome: "dim_equipe.nb_membres = 2"
+  taux_reussite_tache: "score_task > 0"
+  k_anonymat: "HAVING COUNT(DISTINCT etablissement_id) >= 5 pour tout résultat national groupé ou filtré"
+  identifiants_interdits_en_sortie: [etablissement_id, id_equipe, id_candidat]
 
 profils:
-
-  national:
-    description: "Analyse globale ou par groupe métier"
-    confidentialite: "k_anonymat"
-
-  directeur:
-    description: "Analyse limitée à son établissement autorisé"
-    restriction: "etablissement_id autorisé uniquement"
+  national: "Analyses globales ou agrégées (k >= 5, aucun ECOLE_)"
+  directeur: "Analyses limitées à son propre etablissement_id pseudonymisé"
+  expert_pedagogique: "Analyses par exercice, tâche, compétence, macro-compétence, binôme (k >= 5)"
+  transformation_numerique: "Analyses par connectivité et milieu via dim_etablissement (k >= 5)"
