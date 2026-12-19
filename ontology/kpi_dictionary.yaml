@@ -1,0 +1,245 @@
+version: '1.1'
+projet: BEBRAS Tunisie
+source: Mesures DAX Power BI + SQL Spark de référence sur le Gold
+schema: workspace.bebras_gold
+regles:
+  source_unique_connectivite: dim_etablissement.etat_connectivite (une ligne par établissement)
+  k_anonymat: tout KPI par groupe exige COUNT(DISTINCT etablissement_id) >= 5
+  verification: SQL Spark = recalcul pandas indépendant ; KPI06 vérifié aussi sur un cas calculé à la main
+kpis:
+- id: KPI01
+  nom: Nombre d'établissements participants
+  mesure_dax: 01. Nb Établissements Participants
+  definition: Nombre distinct d'établissements présents dans les scores d'équipe.
+  formule: DISTINCTCOUNT(fact_score_equipe[etablissement_id])
+  grain: Établissement
+  unite: Nombre
+  domaine: Participation
+  profils:
+  - national
+  - transformation_numerique
+  sql: SELECT COUNT(DISTINCT f.etablissement_id) FROM workspace.bebras_gold.fact_score_equipe f
+  sensible_imputation: false
+  statut_verification: verifie_sql_pandas
+  verification: SQL Spark = recalcul pandas indépendant (18/12/2026)
+- id: KPI02
+  nom: Nombre d'équipes uniques
+  mesure_dax: 02. Nb Équipes Uniques
+  definition: Nombre distinct d'équipes.
+  formule: DISTINCTCOUNT(fact_score_equipe[id_equipe])
+  grain: Équipe
+  unite: Nombre
+  domaine: Participation
+  profils:
+  - national
+  - directeur
+  sql: SELECT COUNT(DISTINCT f.id_equipe) FROM workspace.bebras_gold.fact_score_equipe f
+  sensible_imputation: false
+  statut_verification: verifie_sql_pandas
+  verification: SQL Spark = recalcul pandas indépendant (18/12/2026)
+- id: KPI03
+  nom: Nombre de candidats uniques
+  mesure_dax: 03. Nb Candidats Uniques
+  definition: Nombre distinct de candidats dans la dimension candidat.
+  formule: DISTINCTCOUNT(dim_candidat[id_candidat])
+  grain: Candidat
+  unite: Nombre
+  domaine: Participation
+  profils:
+  - national
+  - directeur
+  sql: SELECT COUNT(DISTINCT c.id_candidat) FROM workspace.bebras_gold.dim_candidat c
+  sensible_imputation: false
+  statut_verification: verifie_sql_pandas
+  verification: SQL Spark = recalcul pandas indépendant (18/12/2026)
+- id: KPI04
+  nom: Taille moyenne des équipes
+  mesure_dax: 04. Taille Moyenne Équipe
+  definition: Nombre de candidats uniques divisé par le nombre d'équipes uniques.
+  formule: Nb Candidats Uniques / Nb Équipes Uniques
+  grain: Équipe
+  unite: Candidats par équipe
+  domaine: Participation
+  profils:
+  - national
+  - expert_pedagogique
+  sql: 'SELECT (SELECT COUNT(DISTINCT id_candidat) FROM workspace.bebras_gold.dim_candidat) / (SELECT COUNT(DISTINCT id_equipe) FROM workspace.bebras_gold.fact_score_equipe)
+
+    '
+  sensible_imputation: false
+  statut_verification: verifie_sql_pandas
+  verification: SQL Spark = recalcul pandas indépendant (18/12/2026)
+- id: KPI05
+  nom: Pourcentage de participation en binômes
+  mesure_dax: 05. % Participation Binômes
+  definition: 'Part des équipes composées de deux candidats (binôme : nb_membres = 2).'
+  formule: Nombre d'équipes avec nb_membres = 2 / Nombre d'équipes uniques
+  grain: Équipe
+  unite: Pourcentage
+  domaine: Participation
+  profils:
+  - national
+  - expert_pedagogique
+  sql: 'SELECT COUNT(DISTINCT CASE WHEN e.nb_membres = 2 THEN f.id_equipe END) / COUNT(DISTINCT f.id_equipe) FROM workspace.bebras_gold.fact_score_equipe f JOIN workspace.bebras_gold.dim_equipe e ON f.id_equipe = e.id_equipe
+
+    '
+  sensible_imputation: false
+  statut_verification: verifie_sql_pandas_definition_a_confirmer
+  verification: SQL Spark = recalcul pandas indépendant (18/12/2026)
+  alerte: 'La mesure DAX d''origine utilise dim_equipe[type_participation], qui n''existe pas dans le Gold actuel (colonnes : categorie, nb_membres). Définition proposée : binôme = nb_membres = 2. À CONFIRMER, puis adapter la mesure Power BI.
+
+    '
+- id: KPI06
+  nom: Score moyen des équipes
+  mesure_dax: 06. Score Moyen Équipe
+  definition: Moyenne du score total des équipes.
+  formule: AVERAGE(fact_score_equipe[score_total_equipe])
+  grain: Équipe
+  unite: Points
+  domaine: Performance
+  profils:
+  - national
+  - directeur
+  - expert_pedagogique
+  - transformation_numerique
+  sql: SELECT AVG(f.score_total_equipe) FROM workspace.bebras_gold.fact_score_equipe f
+  sensible_imputation: true
+  statut_verification: verifie_sql_pandas
+  verification: SQL Spark = recalcul pandas indépendant (18/12/2026)
+  cas_a_la_main: 'Établissement ECOLE_0CDF41B5 : 10 équipes, somme 1420, moyenne 142,0 = SQL'
+- id: KPI07
+  nom: Score médian des équipes
+  mesure_dax: 07. Score Médian Équipe
+  definition: Médiane des scores totaux des équipes.
+  formule: MEDIAN(fact_score_equipe[score_total_equipe])
+  grain: Équipe
+  unite: Points
+  domaine: Performance
+  profils:
+  - national
+  - expert_pedagogique
+  sql: SELECT PERCENTILE(f.score_total_equipe, 0.5) FROM workspace.bebras_gold.fact_score_equipe f
+  sensible_imputation: true
+  statut_verification: verifie_sql_pandas
+  verification: SQL Spark = recalcul pandas indépendant (18/12/2026)
+- id: KPI08
+  nom: Écart-type des scores des équipes
+  mesure_dax: 08. Écart-Type Score Équipe
+  definition: Mesure la dispersion des scores autour de leur moyenne.
+  formule: STDEV.P(fact_score_equipe[score_total_equipe])
+  grain: Équipe
+  unite: Points
+  domaine: Performance
+  profils:
+  - national
+  - expert_pedagogique
+  sql: SELECT STDDEV_POP(f.score_total_equipe) FROM workspace.bebras_gold.fact_score_equipe f
+  sensible_imputation: true
+  statut_verification: verifie_sql_pandas
+  verification: SQL Spark = recalcul pandas indépendant (18/12/2026)
+- id: KPI09
+  nom: Score moyen par tâche
+  mesure_dax: 09. Score Moyen par Tâche
+  definition: Moyenne des scores obtenus aux tâches.
+  formule: AVERAGE(fact_score_tache[score_task])
+  grain: Tâche
+  unite: Points
+  domaine: Performance
+  profils:
+  - expert_pedagogique
+  sql: SELECT AVG(f.score_task) FROM workspace.bebras_gold.fact_score_tache f
+  sensible_imputation: true
+  statut_verification: verifie_sql_pandas
+  verification: SQL Spark = recalcul pandas indépendant (18/12/2026)
+- id: KPI10
+  nom: Taux de réussite des tâches
+  mesure_dax: 10. Taux de Réussite Tâche (> 0 pt)
+  definition: Proportion de lignes de score de tâche dont le score est strictement supérieur à zéro.
+  formule: Nombre de scores > 0 / Nombre total de lignes de score
+  grain: Tâche
+  unite: Pourcentage
+  domaine: Performance
+  profils:
+  - expert_pedagogique
+  sql: SELECT AVG(CASE WHEN f.score_task > 0 THEN 1.0 ELSE 0.0 END) FROM workspace.bebras_gold.fact_score_tache f
+  sensible_imputation: true
+  statut_verification: verifie_sql_pandas
+  verification: SQL Spark = recalcul pandas indépendant (18/12/2026)
+- id: KPI11
+  nom: Score moyen par compétence
+  mesure_dax: 11. Score Moyen Compétence
+  definition: Moyenne des scores de compétence des candidats.
+  formule: AVERAGE(fact_competence_candidat[score_competence])
+  grain: Candidat-compétence
+  unite: Points
+  domaine: Compétences
+  profils:
+  - expert_pedagogique
+  - directeur
+  sql: SELECT AVG(f.score_competence) FROM workspace.bebras_gold.fact_competence_candidat f
+  sensible_imputation: true
+  statut_verification: verifie_sql_pandas
+  verification: SQL Spark = recalcul pandas indépendant (18/12/2026)
+- id: KPI12
+  nom: Indice de maîtrise Abstraction et Modélisation
+  mesure_dax: 12. Indice Maîtrise Abstraction & Modélisation
+  definition: Score moyen de compétence filtré sur le code abstraction_and_modeling.
+  formule: Score Moyen Compétence filtré par code_colonne = abstraction_and_modeling
+  grain: Candidat-compétence
+  unite: Points
+  domaine: Compétences
+  profils:
+  - expert_pedagogique
+  sql: 'SELECT AVG(f.score_competence) FROM workspace.bebras_gold.fact_competence_candidat f JOIN workspace.bebras_gold.dim_competence c ON f.competence_id = c.competence_id WHERE c.code_colonne = ''abstraction_and_modeling''
+
+    '
+  sensible_imputation: true
+  statut_verification: verifie_sql_pandas
+  verification: SQL Spark = recalcul pandas indépendant (18/12/2026)
+- id: KPI13
+  nom: Score moyen des équipes en bonne connectivité
+  mesure_dax: 13. Score Moyen Bonne Connectivité
+  definition: Score moyen des équipes dont l'établissement a un état de connectivité Bonne (3 établissements 'Inconnu' exclus).
+  formule: Score Moyen Équipe filtré par etat_connectivite = Bonne
+  grain: Équipe
+  unite: Points
+  domaine: Connectivité
+  profils:
+  - transformation_numerique
+  - national
+  sql: SELECT AVG(f.score_total_equipe) FROM workspace.bebras_gold.fact_score_equipe f JOIN workspace.bebras_gold.dim_etablissement d ON f.etablissement_id = d.etablissement_id WHERE d.etat_connectivite = 'Bonne'
+  sensible_imputation: true
+  statut_verification: verifie_sql_pandas
+  verification: SQL Spark = recalcul pandas indépendant (18/12/2026)
+  alerte: 'Source unique de l''état de connectivité : dim_etablissement (une ligne par établissement). fact_connectivite a 2 établissements en double (années 2016 et 2017) : une jointure SQL dessus compte deux fois leurs équipes. Les équipes dont l''établissement est ''Inconnu'' (3 établissements) sont exclues de ce KPI.'
+- id: KPI14
+  nom: Écart de score entre bonne et mauvaise connectivité
+  mesure_dax: 14. Écart Score Connectivité (Bonne - Mauvaise)
+  definition: Score moyen des équipes en Bonne connectivité moins celui des équipes en Mauvaise connectivité (établissements 'Inconnu' exclus).
+  formule: Score moyen Bonne - Score moyen Mauvaise
+  grain: Équipe
+  unite: Points
+  domaine: Connectivité
+  profils:
+  - transformation_numerique
+  - national
+  sql: SELECT AVG(CASE WHEN d.etat_connectivite = 'Bonne' THEN f.score_total_equipe END) - AVG(CASE WHEN d.etat_connectivite = 'Mauvaise' THEN f.score_total_equipe END) FROM workspace.bebras_gold.fact_score_equipe f JOIN workspace.bebras_gold.dim_etablissement d ON f.etablissement_id = d.etablissement_id
+  sensible_imputation: true
+  statut_verification: verifie_sql_pandas
+  verification: SQL Spark = recalcul pandas indépendant (18/12/2026)
+  alerte: 'Source unique de l''état de connectivité : dim_etablissement (une ligne par établissement). fact_connectivite a 2 établissements en double (années 2016 et 2017) : une jointure SQL dessus compte deux fois leurs équipes. Les équipes dont l''établissement est ''Inconnu'' (3 établissements) sont exclues de ce KPI.'
+- id: KPI15
+  nom: Pourcentage de données de compétences imputées
+  mesure_dax: 15. % Données Compétences Imputées
+  definition: Part des lignes de la table de compétences marquées comme imputées.
+  formule: Nombre de lignes est_impute = TRUE / Nombre total de lignes
+  grain: Candidat-compétence
+  unite: Pourcentage
+  domaine: Qualité des données
+  profils:
+  - tous
+  sql: SELECT AVG(CASE WHEN f.est_impute THEN 1.0 ELSE 0.0 END) FROM workspace.bebras_gold.fact_competence_candidat f
+  sensible_imputation: false
+  statut_verification: verifie_sql_pandas
+  verification: SQL Spark = recalcul pandas indépendant (18/12/2026)
+  note: Sert de badge de confiance dans Power BI pour les autres KPI.

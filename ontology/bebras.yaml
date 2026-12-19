@@ -1,0 +1,126 @@
+
+version: "1.0"
+projet: "BEBRAS Tunisie"
+description: "Ontologie métier pour l'analyse BI des résultats Bebras"
+
+concepts:
+
+  etablissement:
+    description: "Structure scolaire participant au concours"
+    table: "workspace.bebras_gold.dim_etablissement"
+    identifiant: "etablissement_id"
+    attributs:
+      - gouvernorat
+      - milieu
+      - etat_connectivite
+      - couverture_internet
+
+  equipe:
+    description: "Groupe de participants dont le score est analysé"
+    table: "workspace.bebras_gold.fact_score_equipe"
+    identifiant: "id_equipe"
+    attributs:
+      - score_total_equipe
+      - est_impute
+      - methode_imputation
+    relation:
+      concept: "etablissement"
+      cle: "etablissement_id"
+
+  candidat:
+    description: "Participant individuel au concours"
+    table: "workspace.bebras_gold.dim_candidat"
+    identifiant: "id_candidat"
+    relation:
+      concept: "etablissement"
+      cle: "etablissement_id"
+
+  competence:
+    description: "Compétence évaluée chez un candidat"
+    table: "workspace.bebras_gold.dim_competence"
+    identifiant: "competence_id"
+    attributs:
+      - nom_competence
+      - code_colonne
+      - macro_competence
+
+  score_competence:
+    description: "Score obtenu par un candidat pour une compétence"
+    table: "workspace.bebras_gold.fact_competence_candidat"
+    attributs:
+      - score_competence
+      - est_impute
+    relation_candidat:
+      concept: "candidat"
+      cle: "id_candidat"
+    relation_competence:
+      concept: "competence"
+      cle: "competence_id"
+    relation_etablissement:
+      concept: "etablissement"
+      cle: "etablissement_id"
+
+  tache:
+    description: "Exercice ou tâche du concours"
+    table: "workspace.bebras_gold.dim_tache"
+    identifiant: "tache_id"
+
+  score_tache:
+    description: "Score obtenu pour une tâche"
+    table: "workspace.bebras_gold.fact_score_tache"
+    attributs:
+      - score_task
+    relation_tache:
+      concept: "tache"
+      cle: "tache_id"
+    relation_etablissement:
+      concept: "etablissement"
+      cle: "etablissement_id"
+
+  connectivite:
+    description: "État de connectivité utilisé pour analyser les résultats"
+    table: "workspace.bebras_gold.fact_connectivite"
+    attributs:
+      - etat_connectivite
+    relation_etablissement:
+      concept: "etablissement"
+      cle: "etablissement_id"
+
+regles_metier:
+
+  score_moyen_equipe:
+    description: "Moyenne des scores totaux des équipes"
+    table: "fact_score_equipe"
+    calcul: "AVG(score_total_equipe)"
+
+  score_moyen_competence:
+    description: "Moyenne des scores de compétence des candidats"
+    table: "fact_competence_candidat"
+    calcul: "AVG(score_competence)"
+
+  score_moyen_tache:
+    description: "Moyenne des scores par tâche"
+    table: "fact_score_tache"
+    calcul: "AVG(score_task)"
+
+  k_anonymat:
+    description: "Règle de confidentialité des agrégations nationales"
+    seuil: 5
+    condition: "COUNT(DISTINCT etablissement_id) >= 5"
+
+  confidentialite:
+    description: "Les identifiants bruts des établissements, équipes et candidats ne doivent pas être exposés dans les résultats nationaux"
+    identifiants_interdits:
+      - etablissement_id
+      - id_equipe
+      - id_candidat
+
+profils:
+
+  national:
+    description: "Analyse globale ou par groupe métier"
+    confidentialite: "k_anonymat"
+
+  directeur:
+    description: "Analyse limitée à son établissement autorisé"
+    restriction: "etablissement_id autorisé uniquement"
