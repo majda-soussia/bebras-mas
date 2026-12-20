@@ -23,10 +23,26 @@ def norm(texte):
     return " ".join(s.lower().split())
 
 
+RACINE = Path.cwd().resolve()
+
+
+def chemin_sur(chemin):
+    """Refuse tout chemin hors du depot (evite la lecture d'un fichier arbitraire)."""
+    p = Path(chemin).resolve()
+    try:
+        p.relative_to(RACINE)
+    except ValueError:
+        sys.exit(f"Chemin refuse (hors du depot) : {chemin}")
+    if not p.is_file():
+        sys.exit(f"Fichier introuvable : {chemin}")
+    return p
+
+
 def lire_texte(chemin):
+    p = chemin_sur(chemin)
     for enc in ("utf-8-sig", "cp1252", "latin-1"):
         try:
-            return Path(chemin).read_text(encoding=enc)
+            return p.read_text(encoding=enc)
         except UnicodeDecodeError:
             continue
     return ""
