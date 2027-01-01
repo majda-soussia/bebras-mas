@@ -46,7 +46,7 @@
             {
               "id": "a3",
               "name": "campagne_annee",
-              "value": "={{ $json.body?.campagne_annee ?? '2024' }}",
+              "value": "={{ $json.body?.campagne_annee ?? '2018' }}",
               "type": "string"
             },
             {
