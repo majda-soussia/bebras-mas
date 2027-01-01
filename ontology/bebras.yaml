@@ -1,76 +1,107 @@
 version: "2.0"
-projet: "BEBRAS Tunisie"
-description: "Ontologie métier complète alignée sur workspace.bebras_gold (6 dimensions, 5 faits, 1 synthèse KPI)"
-schema: "workspace.bebras_gold"
+catalog: workspace
+schema_gold: bebras_gold
+schema_audit: bebras_audit
 
-tables:
-  dimensions:
-    dim_temps:
-      cle: annee_id
-      attributs: [annee, campagne_libelle]
-    dim_etablissement:
-      cle: etablissement_id
-      attributs: [gouvernorat, milieu, etat_connectivite, couverture_internet]
-      note: "Source unique de vérité pour etat_connectivite (1 ligne par établissement)."
-    dim_tache:
-      cle: tache_id
-      attributs: [nom_tache]
-    dim_competence:
-      cle: competence_id
-      attributs: [code_colonne, nom_competence, macro_competence]
-    dim_equipe:
-      cle: id_equipe
-      attributs: [etablissement_id, categorie, nb_membres]
-      note: "Binôme défini par nb_membres = 2."
-    dim_candidat:
-      cle: id_candidat
-      attributs: [id_equipe, etablissement_id]
+dimensions:
+  dim_annee:
+    role: "Axe temporel annuel"
+  dim_temps:
+    role: "Axe temporel détaillé"
+  dim_candidat:
+    role: "Référentiel des candidats"
+  dim_equipe:
+    role: "Référentiel des équipes"
+  dim_tache:
+    role: "Référentiel des tâches Bebras"
 
-  faits:
-    fact_connectivite:
-      grain: "établissement x année"
-      colonnes: [etablissement_id, annee_id, etat_connectivite, couverture_internet, est_impute, methode_imputation]
-      alerte: "Contient 2 établissements présents sur 2 années (2016/2017) : ne pas joindre directement pour des scores d'équipes."
-    fact_score_equipe:
-      grain: "équipe unique (anti-double comptage binômes)"
-      colonnes: [id_equipe, etablissement_id, score_total_equipe, est_impute, methode_imputation]
-    fact_score_tache:
-      grain: "équipe x tâche"
-      colonnes: [id_equipe, etablissement_id, tache_id, score_task, est_impute]
-    fact_competence_candidat:
-      grain: "candidat x compétence"
-      colonnes: [id_candidat, etablissement_id, competence_id, score_competence, est_impute, methode_imputation]
-    fact_competence_tache:
-      grain: "établissement x tâche x compétence"
-      colonnes: [etablissement_id, tache_id, competence_id, score_moyen_competence, nb_equipes, taux_imputation]
+  dim_competence:
+    primary_key: competence_id
+    rows: 9
+    columns:
+      - competence_id
+      - code_colonne
+      - nom_competence
+      - macro_competence
+      - categorie_sr          # Hypothetico-deductive reasoning | Experimental Design | Data analysis | Quantitative
+      - sous_competence_sr
+    hierarchy:
+      - categorie_sr
+      - sous_competence_sr
+      - nom_competence
 
-  synthese:
-    gold_kpi_synthese_gouvernorat:
-      colonnes: [gouvernorat, milieu, etat_connectivite, nb_etablissements, nb_equipes, score_moyen_equipe, score_median_equipe, score_max_equipe]
+  dim_etablissement:
+    primary_key: etablissement_id
+    rows: 203
+    columns:
+      - etablissement_id
+      - gouvernorat
+      - milieu
+      - etat_connectivite
+      - couverture_internet
+      - score_moyen_etab
+      - cluster_profil        # Excellence (29) | Performants (28) | Intermédiaires (28) | Prioritaires (28) | Non évalué (90)
+      - indice_priorite_intervention
 
-competences:
-  Sub-skills of RL/SR:
-    - {code: reformulating_problem, libelle: "Reformulation de problème"}
-    - {code: recursive, libelle: "Récursivité"}
-  Hypothetico-deductive reasoning:
-    - {code: abstraction_and_modeling, libelle: "Abstraction et modélisation"}
-    - {code: decomposition, libelle: "Décomposition"}
-    - {code: evaluating, libelle: "Évaluation"}
-    - {code: hypothesis_generation, libelle: "Génération d'hypothèses"}
-    - {code: heuristic_reasoning, libelle: "Raisonnement heuristique"}
-  Quantitative / Data analysis:
-    - {code: data_management_processing, libelle: "Traitement des données"}
-    - {code: data_management_representation, libelle: "Représentation des données"}
+fact_tables:
+  fact_competence_candidat:
+    grain: "1 ligne = 1 candidat × 1 compétence (id_candidat, competence_id)"
+    rows: 62118
+    foreign_keys:
+      - competence_id -> dim_competence.competence_id
+      - etablissement_id -> dim_etablissement.etablissement_id
+    measures:
+      - score_competence
+    lineage_br8:
+      est_impute: "booléen (true = imputé, false = donnée réelle)"
+      methode_imputation: "KNN_k5 | AUCUNE_DONNEE_REELLE"
+      taux_imputation_global: 0.0479  # 2976 / 62118
 
-regles_metier:
-  source_unique_connectivite: "dim_etablissement.etat_connectivite (valeurs : Bonne, Mauvaise ; Inconnu exclu des KPI connectivité)"
-  definition_binome: "dim_equipe.nb_membres = 2"
-  taux_reussite_tache: "score_task > 0"
-  k_anonymat: "HAVING COUNT(DISTINCT etablissement_id) >= 5 pour tout résultat national groupé ou filtré"
-  identifiants_interdits_en_sortie: [etablissement_id, id_equipe, id_candidat]
+  fact_competence_tache:
+    grain: "1 ligne = 1 établissement × 1 tâche × 1 compétence (etablissement_id, tache_id, competence_id)"
+    rows: 14760
+    foreign_keys:
+      - etablissement_id -> dim_etablissement.etablissement_id
+      - competence_id -> dim_competence.competence_id
+      - tache_id -> dim_tache
+    measures:
+      - score_moyen_competence
+      - nb_equipes
+      - taux_imputation       # moyenne simple = 0.0915 (0 null)
 
-profils:
-  national: "Analyses globales ou agrégées (k >= 5, aucun ECOLE_)"
-  directeur: "Analyses limitées à son propre etablissement_id pseudonymisé"
-  expert_pedagogique: "Analyses par exercice, tâche, compétence, macro-compétence, binôme (k >= 5)"
-  transformation_numerique: "Analyses par connectivité et milieu via dim_etablissement (k >= 5)"
+  fact_connectivite:
+    grain: "À confirmer (typiquement établissement × période / état de connectivité)"
+    foreign_keys:
+      - etablissement_id -> dim_etablissement.etablissement_id
+    notes: "Utilisée pour les analyses d'infrastructure et d'accès numérique."
+
+  fact_score_equipe:
+    grain: "1 ligne = 1 équipe (avec rattachement établissement / année)"
+    foreign_keys:
+      - equipe_id -> dim_equipe
+      - etablissement_id -> dim_etablissement.etablissement_id
+    notes: "Scores globaux par équipe ; ne pas joindre directement aux faits au grain compétence ou tâche."
+
+  fact_score_tache:
+    grain: "1 ligne = 1 équipe/établissement × 1 tâche"
+    foreign_keys:
+      - tache_id -> dim_tache
+      - etablissement_id -> dim_etablissement.etablissement_id
+    notes: "Scores au niveau tâche ; distinct de fact_competence_tache qui éclate par compétence."
+
+summary_tables:
+  gold_kpi_synthese_gouvernorat:
+    role: "Vue agrégée pré-calculée au niveau gouvernorat (Power BI / synthèse exécutive)."
+
+anti_fan_out_rules:
+  - rule_id: "AFO_01"
+    description: "Ne JAMAIS joindre deux tables de faits directement entre elles (produit cartésien / fan-out sur etablissement_id, competence_id ou tache_id)."
+    resolution: "Toujours agréger chaque table de faits séparément dans des CTE au même grain, puis joindre les résultats agrégés, ou passer par les dimensions partagées (dim_etablissement, dim_competence, dim_tache)."
+  - rule_id: "AFO_02"
+    description: "Ne jamais confondre fact_competence_tache (grain établissement × tâche × compétence) et fact_score_tache (grain tâche) dans une même agrégation."
+    resolution: "Choisir la table de faits dont le grain correspond exactement au KPI demandé."
+  - rule_id: "AFO_03"
+    description: "Ne pas agréger fact_competence_tache[taux_imputation] par simple AVG() pour obtenir le taux global BR8."
+    resolution: "Utiliser fact_competence_candidat pour le taux global exact (4,79 %) afin d'éviter le biais de pondération des petits établissements (9,15 %)."
+  - rule_id: "AFO_04"
+    description: "Exclure cluster_profil = 'Non évalué' (90 établissements sans candidats) des moyennes de score_moyen_etab et d'indice_priorite_intervention."

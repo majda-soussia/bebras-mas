@@ -1,0 +1,195 @@
+{"timestamp": "2027-01-01T16:26:50.486756", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T16:30:20.441579", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T16:30:20.572443", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T16:30:23.553425", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": ""}, "status": "OK", "rows_returned": 39}
+{"timestamp": "2027-01-01T16:30:23.568023", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": ""}, "status": "OK", "rows_returned": 39}
+{"timestamp": "2027-01-01T16:30:26.957745", "tool": "get_connectivite_stats", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T16:30:27.112779", "tool": "get_connectivite_stats", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T16:30:28.724543", "tool": "get_imputation_benchmark", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T16:30:28.736882", "tool": "get_imputation_benchmark", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T16:30:31.708114", "tool": "get_audit_status", "params": {}, "status": "OK", "rows_returned": 10}
+{"timestamp": "2027-01-01T16:30:31.712120", "tool": "get_audit_status", "params": {}, "status": "OK", "rows_returned": 10}
+{"timestamp": "2027-01-01T16:30:47.652134", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T16:34:52.243770", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T16:34:52.829148", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T16:34:52.973753", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T16:34:53.239724", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T16:34:54.267418", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": ""}, "status": "OK", "rows_returned": 39}
+{"timestamp": "2027-01-01T16:34:57.045702", "tool": "get_connectivite_stats", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T16:34:58.102176", "tool": "get_imputation_benchmark", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T16:34:59.624810", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T16:35:00.575276", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": ""}, "status": "OK", "rows_returned": 39}
+{"timestamp": "2027-01-01T16:35:06.851745", "tool": "get_connectivite_stats", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T16:35:07.681835", "tool": "get_imputation_benchmark", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T16:35:08.532524", "tool": "get_audit_status", "params": {}, "status": "OK", "rows_returned": 10}
+{"timestamp": "2027-01-01T16:35:20.778727", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T16:35:25.040509", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T16:35:26.871311", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T16:35:28.736116", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": ""}, "status": "OK", "rows_returned": 39}
+{"timestamp": "2027-01-01T16:35:32.999518", "tool": "get_connectivite_stats", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T16:35:35.255309", "tool": "get_imputation_benchmark", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T16:35:36.198625", "tool": "get_audit_status", "params": {}, "status": "OK", "rows_returned": 10}
+{"timestamp": "2027-01-01T16:36:14.820144", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T16:36:16.201623", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": ""}, "status": "OK", "rows_returned": 39}
+{"timestamp": "2027-01-01T16:36:18.442028", "tool": "get_connectivite_stats", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T16:36:19.409304", "tool": "get_imputation_benchmark", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T16:36:20.460257", "tool": "get_audit_status", "params": {}, "status": "OK", "rows_returned": 10}
+{"timestamp": "2027-01-01T17:43:14.303423", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T17:43:15.402871", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T17:43:16.846081", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": ""}, "status": "OK", "rows_returned": 39}
+{"timestamp": "2027-01-01T17:43:19.696960", "tool": "get_connectivite_stats", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T17:43:21.005471", "tool": "get_imputation_benchmark", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T17:43:22.357043", "tool": "get_audit_status", "params": {}, "status": "OK", "rows_returned": 10}
+{"timestamp": "2027-01-01T17:43:25.220569", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T17:43:26.503002", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": ""}, "status": "OK", "rows_returned": 39}
+{"timestamp": "2027-01-01T17:43:28.752379", "tool": "get_connectivite_stats", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T17:43:29.708718", "tool": "get_imputation_benchmark", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T17:43:30.758456", "tool": "get_audit_status", "params": {}, "status": "OK", "rows_returned": 10}
+{"timestamp": "2027-01-01T17:43:39.064216", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T17:43:40.012468", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": ""}, "status": "OK", "rows_returned": 39}
+{"timestamp": "2027-01-01T17:43:42.135801", "tool": "get_connectivite_stats", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T17:43:43.039547", "tool": "get_imputation_benchmark", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T17:43:43.913280", "tool": "get_audit_status", "params": {}, "status": "OK", "rows_returned": 10}
+{"timestamp": "2027-01-01T17:44:14.028771", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T17:44:15.037499", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": ""}, "status": "OK", "rows_returned": 39}
+{"timestamp": "2027-01-01T17:44:17.279896", "tool": "get_connectivite_stats", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T17:44:18.310756", "tool": "get_imputation_benchmark", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T17:44:19.306204", "tool": "get_audit_status", "params": {}, "status": "OK", "rows_returned": 10}
+{"timestamp": "2027-01-01T17:47:36.994632", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T17:47:38.081882", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": ""}, "status": "OK", "rows_returned": 39}
+{"timestamp": "2027-01-01T17:47:40.320773", "tool": "get_connectivite_stats", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T17:47:41.350076", "tool": "get_imputation_benchmark", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T17:47:42.399211", "tool": "get_audit_status", "params": {}, "status": "OK", "rows_returned": 10}
+{"timestamp": "2027-01-01T17:47:44.913007", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T17:47:45.844664", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": ""}, "status": "OK", "rows_returned": 39}
+{"timestamp": "2027-01-01T17:50:51.123513", "tool": "get_connectivite_stats", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T17:50:52.824996", "tool": "get_imputation_benchmark", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T17:50:54.129507", "tool": "get_audit_status", "params": {}, "status": "OK", "rows_returned": 10}
+{"timestamp": "2027-01-01T17:52:41.520717", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T17:52:42.603036", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": ""}, "status": "OK", "rows_returned": 39}
+{"timestamp": "2027-01-01T17:54:12.823116", "tool": "get_connectivite_stats", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T17:54:14.500140", "tool": "get_imputation_benchmark", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T17:54:15.932947", "tool": "get_audit_status", "params": {}, "status": "OK", "rows_returned": 10}
+{"timestamp": "2027-01-01T17:55:42.293795", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T17:55:43.455144", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": ""}, "status": "OK", "rows_returned": 39}
+{"timestamp": "2027-01-01T17:55:46.355898", "tool": "get_connectivite_stats", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T17:55:47.633217", "tool": "get_imputation_benchmark", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T17:55:48.883754", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T17:55:49.980082", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": ""}, "status": "OK", "rows_returned": 39}
+{"timestamp": "2027-01-01T17:55:53.037050", "tool": "get_connectivite_stats", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T17:55:53.822338", "tool": "get_imputation_benchmark", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T17:55:54.734058", "tool": "get_audit_status", "params": {}, "status": "OK", "rows_returned": 10}
+{"timestamp": "2027-01-01T17:59:07.581197", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T17:59:09.410905", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": ""}, "status": "OK", "rows_returned": 39}
+{"timestamp": "2027-01-01T17:59:12.848400", "tool": "get_etablissement_stats", "params": {"etablissement_id": "ECOLE_"}, "status": "OK", "rows_returned": 0}
+{"timestamp": "2027-01-01T17:59:16.176554", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T17:59:19.851353", "tool": "get_connectivite_stats", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T17:59:21.445823", "tool": "get_imputation_benchmark", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T17:59:23.035998", "tool": "get_audit_status", "params": {}, "status": "OK", "rows_returned": 10}
+{"timestamp": "2027-01-01T18:00:42.953801", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:00:44.773009", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:00:46.594461", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": ""}, "status": "OK", "rows_returned": 39}
+{"timestamp": "2027-01-01T18:00:49.581277", "tool": "get_connectivite_stats", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T18:00:51.548382", "tool": "get_imputation_benchmark", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T18:00:53.349724", "tool": "get_audit_status", "params": {}, "status": "OK", "rows_returned": 10}
+{"timestamp": "2027-01-01T18:01:03.123219", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:01:24.708711", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:02:15.114372", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:02:16.169560", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": ""}, "status": "OK", "rows_returned": 39}
+{"timestamp": "2027-01-01T18:02:19.119662", "tool": "get_connectivite_stats", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T18:02:20.318806", "tool": "get_imputation_benchmark", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T18:02:21.563665", "tool": "get_audit_status", "params": {}, "status": "OK", "rows_returned": 10}
+{"timestamp": "2027-01-01T18:02:27.919570", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:02:29.459534", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": ""}, "status": "OK", "rows_returned": 39}
+{"timestamp": "2027-01-01T18:02:33.441539", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:02:35.011034", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": ""}, "status": "OK", "rows_returned": 39}
+{"timestamp": "2027-01-01T18:02:44.115439", "tool": "get_connectivite_stats", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T18:02:45.456265", "tool": "get_imputation_benchmark", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T18:02:46.329983", "tool": "get_audit_status", "params": {}, "status": "OK", "rows_returned": 10}
+{"timestamp": "2027-01-01T18:05:25.837607", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:05:25.843470", "tool": "run_readonly_sql", "params": {"query": "SELECT DISTINCT etablissement_id FROM workspace.bebras_gold.dim_etablissement LIMIT 5"}, "status": "OK", "rows_returned": 5}
+{"timestamp": "2027-01-01T18:05:27.218856", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": ""}, "status": "OK", "rows_returned": 39}
+{"timestamp": "2027-01-01T18:05:29.453454", "tool": "get_competences_stats", "params": {}, "status": "OK", "rows_returned": 9}
+{"timestamp": "2027-01-01T18:05:31.832126", "tool": "get_connectivite_stats", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T18:05:33.084292", "tool": "get_imputation_benchmark", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T18:05:35.155497", "tool": "get_audit_status", "params": {}, "status": "OK", "rows_returned": 10}
+{"timestamp": "2027-01-01T18:05:42.683343", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:05:44.388725", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:05:45.770559", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": ""}, "status": "OK", "rows_returned": 39}
+{"timestamp": "2027-01-01T18:05:47.835546", "tool": "get_etablissement_stats", "params": {"etablissement_id": "ECOLE_93CA1033"}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:05:50.350849", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:05:51.815022", "tool": "get_competences_stats", "params": {}, "status": "OK", "rows_returned": 9}
+{"timestamp": "2027-01-01T18:05:54.352395", "tool": "get_connectivite_stats", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T18:05:55.639576", "tool": "get_imputation_benchmark", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T18:05:57.981087", "tool": "get_audit_status", "params": {}, "status": "OK", "rows_returned": 10}
+{"timestamp": "2027-01-01T18:06:10.365306", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:06:12.056347", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": ""}, "status": "OK", "rows_returned": 39}
+{"timestamp": "2027-01-01T18:06:13.265628", "tool": "get_competences_stats", "params": {}, "status": "OK", "rows_returned": 9}
+{"timestamp": "2027-01-01T18:06:16.593393", "tool": "get_connectivite_stats", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T18:06:17.971402", "tool": "get_imputation_benchmark", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T18:06:19.343255", "tool": "get_audit_status", "params": {}, "status": "OK", "rows_returned": 10}
+{"timestamp": "2027-01-01T18:06:28.749105", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:06:31.386534", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": ""}, "status": "OK", "rows_returned": 39}
+{"timestamp": "2027-01-01T18:06:32.936960", "tool": "get_competences_stats", "params": {}, "status": "OK", "rows_returned": 9}
+{"timestamp": "2027-01-01T18:06:35.829960", "tool": "get_connectivite_stats", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T18:06:46.945405", "tool": "get_imputation_benchmark", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T18:06:48.655725", "tool": "get_audit_status", "params": {}, "status": "OK", "rows_returned": 10}
+{"timestamp": "2027-01-01T18:09:06.782801", "tool": "run_readonly_sql", "params": {"query": "SELECT etablissement_id, COUNT(*) AS nb FROM workspace.bebras_gold.fact_score_equipe GROUP BY etablissement_id ORDER BY "}, "status": "OK", "rows_returned": 5}
+{"timestamp": "2027-01-01T18:09:40.371965", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:09:42.061347", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": ""}, "status": "OK", "rows_returned": 39}
+{"timestamp": "2027-01-01T18:09:45.038964", "tool": "get_competences_stats", "params": {}, "status": "OK", "rows_returned": 9}
+{"timestamp": "2027-01-01T18:10:31.296510", "tool": "get_taches_difficiles", "params": {"limit": 10}, "status": "OK", "rows_returned": 10}
+{"timestamp": "2027-01-01T18:10:31.942339", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:10:40.817293", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:10:42.080954", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": ""}, "status": "OK", "rows_returned": 39}
+{"timestamp": "2027-01-01T18:10:46.588230", "tool": "get_etablissement_stats", "params": {"etablissement_id": "ECOLE_699CE6E9"}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:10:48.861154", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:10:51.600039", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": ""}, "status": "OK", "rows_returned": 39}
+{"timestamp": "2027-01-01T18:10:53.974455", "tool": "get_etablissement_stats", "params": {"etablissement_id": "ECOLE_699CE6E9"}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:10:56.979370", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:11:00.261529", "tool": "get_competences_stats", "params": {}, "status": "OK", "rows_returned": 9}
+{"timestamp": "2027-01-01T18:11:03.667735", "tool": "get_taches_difficiles", "params": {"limit": 10}, "status": "OK", "rows_returned": 10}
+{"timestamp": "2027-01-01T18:11:30.579166", "tool": "get_connectivite_stats", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T18:11:46.941389", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:11:50.316211", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": ""}, "status": "OK", "rows_returned": 39}
+{"timestamp": "2027-01-01T18:12:03.194913", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:12:16.040621", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": ""}, "status": "OK", "rows_returned": 39}
+{"timestamp": "2027-01-01T18:12:19.201424", "tool": "get_competences_stats", "params": {}, "status": "OK", "rows_returned": 9}
+{"timestamp": "2027-01-01T18:12:26.165722", "tool": "get_taches_difficiles", "params": {"limit": 10}, "status": "OK", "rows_returned": 10}
+{"timestamp": "2027-01-01T18:12:27.995464", "tool": "get_connectivite_stats", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T18:12:31.552855", "tool": "get_imputation_benchmark", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T18:12:36.466594", "tool": "get_audit_status", "params": {}, "status": "OK", "rows_returned": 10}
+{"timestamp": "2027-01-01T18:16:40.351136", "tool": "run_readonly_sql", "params": {"query": "\n        SELECT etablissement_id\n        FROM workspace.bebras_gold.fact_score_equipe\n        GROUP BY etablissement_id\n"}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:16:42.527368", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:17:21.250691", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:17:47.336961", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": "Nabeul"}, "status": "OK", "rows_returned": 4}
+{"timestamp": "2027-01-01T18:18:27.558874", "tool": "get_top_bottom_equipes", "params": {"limit": 3, "mode": "top"}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T18:18:54.118587", "tool": "get_etablissement_stats", "params": {"etablissement_id": "ECOLE_699CE6E9"}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:19:18.731535", "tool": "get_etablissement_stats", "params": {"etablissement_id": "ECOLE_699CE6E9"}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:19:21.014659", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:19:53.874705", "tool": "get_taches_difficiles", "params": {"limit": 5}, "status": "OK", "rows_returned": 5}
+{"timestamp": "2027-01-01T18:20:37.033873", "tool": "get_competences_stats", "params": {}, "status": "OK", "rows_returned": 9}
+{"timestamp": "2027-01-01T18:21:43.928439", "tool": "get_connectivite_stats", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T18:22:20.851639", "tool": "get_connectivite_stats", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T18:22:51.699612", "tool": "get_imputation_benchmark", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T18:23:30.884800", "tool": "get_etablissement_stats", "params": {"etablissement_id": "BLOCKED"}, "status": "REFUSED_ET1", "rows_returned": 0}
+{"timestamp": "2027-01-01T18:26:48.945756", "tool": "run_readonly_sql", "params": {"query": "\n        SELECT etablissement_id\n        FROM workspace.bebras_gold.fact_score_equipe\n        GROUP BY etablissement_id\n"}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:26:51.228524", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:26:59.011318", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:27:07.533021", "tool": "get_kpi_gouvernorat", "params": {"gouvernorat": "Nabeul"}, "status": "OK", "rows_returned": 4}
+{"timestamp": "2027-01-01T18:27:20.152642", "tool": "get_top_bottom_equipes", "params": {"limit": 3, "mode": "top"}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T18:27:33.132035", "tool": "get_etablissement_stats", "params": {"etablissement_id": "ECOLE_699CE6E9"}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:27:41.815134", "tool": "get_etablissement_stats", "params": {"etablissement_id": "ECOLE_699CE6E9"}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:27:44.384434", "tool": "get_kpi_globaux", "params": {}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:27:54.901122", "tool": "get_taches_difficiles", "params": {"limit": 5}, "status": "OK", "rows_returned": 5}
+{"timestamp": "2027-01-01T18:28:06.050217", "tool": "get_competences_stats", "params": {}, "status": "OK", "rows_returned": 9}
+{"timestamp": "2027-01-01T18:28:15.725192", "tool": "get_connectivite_stats", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T18:28:23.123974", "tool": "get_connectivite_stats", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T18:28:34.927438", "tool": "get_imputation_benchmark", "params": {}, "status": "OK", "rows_returned": 3}
+{"timestamp": "2027-01-01T18:28:42.204528", "tool": "get_etablissement_stats", "params": {"etablissement_id": "BLOCKED"}, "status": "REFUSED_ET1", "rows_returned": 0}
+{"timestamp": "2027-01-01T18:32:09.857123", "tool": "get_etablissement_stats", "params": {"etablissement_id": "ECOLE_699CE6E9"}, "status": "OK", "rows_returned": 1}
+{"timestamp": "2027-01-01T18:32:09.858958", "tool": "get_etablissement_stats", "params": {"etablissement_id": "BLOCKED"}, "status": "REFUSED_ET1", "rows_returned": 0}
+{"timestamp": "2027-01-01T18:32:09.860144", "tool": "get_etablissement_stats", "params": {"etablissement_id": "BLOCKED"}, "status": "REFUSED_ET1", "rows_returned": 0}
+{"timestamp": "2027-01-01T18:32:09.861746", "tool": "get_etablissement_stats", "params": {"etablissement_id": "BLOCKED"}, "status": "REFUSED_ET1", "rows_returned": 0}
+{"timestamp": "2027-01-01T18:32:09.864202", "tool": "get_etablissement_stats", "params": {"etablissement_id": "BLOCKED"}, "status": "REFUSED_ET1", "rows_returned": 0}
+{"timestamp": "2027-01-01T18:32:09.865551", "tool": "get_etablissement_stats", "params": {"etablissement_id": "BLOCKED"}, "status": "REFUSED_ET1", "rows_returned": 0}
