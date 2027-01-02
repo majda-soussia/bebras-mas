@@ -3,3 +3,10 @@ pyyaml
 pandas
 scikit-learn
 scipy
+mcp[cli]>=1.2.0
+sqlglot>=25.0.0
+databricks-sql-connector>=3.4.0
+python-dotenv>=1.0.0
+streamlit
+openai
+requests
