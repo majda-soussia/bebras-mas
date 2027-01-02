@@ -27,7 +27,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
           DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
-          MODEL_ENDPOINT: "qwen35-122b-a10b"
+          MODEL_ENDPOINT: "databricks-qwen35-122b-a10b"
           PR_NUMBER: ${{ github.event.pull_request.number }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -53,9 +53,15 @@ jobs:
 
           url = f"{os.environ['DATABRICKS_HOST'].rstrip('/')}/serving-endpoints/{os.environ['MODEL_ENDPOINT']}/invocations"
           payload = json.dumps({
-              "messages": [{"role": "user", "content": prompt}],
-              "max_tokens": 800,
-              "temperature": 0.1
+            "messages": [
+                {
+                    "role": "system",
+                    "content": "Sois très bref et réponds directement en français sans raisonnement superflu."
+                },
+                {"role": "user", "content": prompt},
+            ],
+            "max_tokens": 4096,
+            "temperature": 0.1,
           }).encode("utf-8")
 
           req = urllib.request.Request(
@@ -71,7 +77,33 @@ jobs:
           with urllib.request.urlopen(req, timeout=60) as resp:
               data = json.loads(resp.read().decode("utf-8"))
 
-          review = data["choices"][0]["message"]["content"]
+          choice = data["choices"][0]
+          content = choice["message"]["content"]
+          if isinstance(content, list):
+            # Récupère tout bloc qui contient du texte hors raisonnement
+            text_parts = [
+                part["text"]
+                for part in content
+                if isinstance(part, dict)
+                and part.get("type") != "reasoning"
+                and part.get("text")
+            ]
+            review = "\n".join(text_parts).strip()
+            if not review:
+                # Fallback diagnostic concis (affiche les types/clés + raison d'arrêt)
+                types = [p.get("type") if isinstance(p, dict) else type(p).__name__ for p in content]
+                finish = choice.get("finish_reason")
+                # Extrait au moins la fin du summary si le raisonnement a tout pris
+                fallback = ""
+                for p in content:
+                    if isinstance(p, dict) and p.get("type") == "reasoning" and p.get("summary"):
+                        fallback = "\n".join(s.get("text", "") for s in p["summary"] if isinstance(s, dict))
+                review = (
+                    f"⚠️ Pas de bloc final (`finish_reason={finish}`, types=`{types}`).\n\n"
+                    + (fallback[-1200:] if fallback else "")
+                )
+          else:
+              review = str(content).strip()
 
           with open("review.md", "w", encoding="utf-8") as f:
               f.write("### Revue automatique BEBRAS-MAS\n\n" + review)
