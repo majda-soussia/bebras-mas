@@ -287,3 +287,4 @@ docker run -it --rm --name n8n -p 5678:5678 n8nio/n8n
 
 Projet académique — **École Nationale des Sciences de l'Informatique (ENSI)** · Filière **II3-GL** · Année universitaire **2026–2027**.
 "# Test PR Reviewer" 
+"# test BI-Ops Guard" 
