@@ -62,7 +62,7 @@ jobs:
             ],
             "max_tokens": 4096,
             "temperature": 0.1,
-          }).encode("utf-8"
+          }).encode("utf-8")
 
           req = urllib.request.Request(
               url,
