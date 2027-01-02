@@ -1,0 +1,118 @@
+name: BI-Ops Guard (PR Reviewer & PII/AST Gate)
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  bi-ops-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install minimal dependencies
+        run: |
+          pip install requests sqlglot python-dotenv mcp databricks-sql-connector
+
+      - name: 1. Scan anti-fuite PII (scan_noms_local.py)
+        run: |
+          if [ -f "scan_noms_local.py" ]; then
+            python scan_noms_local.py
+          else
+            echo "::warning::scan_noms_local.py introuvable à la racine du dépôt."
+          fi
+
+      - name: 2. Audit AST & k-anonymat (bebras-bi-mcp / server.py)
+        run: |
+          python - <<'EOF'
+          import server
+          res_blocked = server.executer_sql_securise("SELECT * FROM workspace.bebras_protected.mapping")
+          assert res_blocked.get("status") == "BLOCKED_OR_ERROR", f"Faille ET1/ET2: {res_blocked}"
+          print("✅ Garde-fou AST OK : bebras_protected.mapping bloqué.")
+          EOF
+
+      - name: 3. Revue IA gratuite (Groq) & blocage PR
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python - <<'EOF'
+          import os, subprocess, requests, sys
+
+          diff = subprocess.check_output(
+              ["git", "diff", f"{os.environ['BASE_SHA']}...{os.environ['HEAD_SHA']}"],
+              text=True, errors="replace"
+          )
+          if not diff.strip():
+              print("Aucun diff à analyser.")
+              sys.exit(0)
+
+          # Tronque proprement pour rester sous la limite de tokens Groq gratuit
+          max_chars = 12000
+          truncated = len(diff) > max_chars
+          diff_sample = diff[:max_chars]
+
+          system_prompt = (
+              "Tu es BI-Ops Guard, un auditeur de Pull Requests pour le projet BEBRAS-MAS. "
+              "Vérifie strictement 3 points :\n"
+              "1. ET1/PII : aucune fuite de nom réel, email, identifiant non pseudonymisé ou accès direct à bebras_protected.\n"
+              "2. Schéma DAX/Gold : pas de dérive non documentée sur workspace.bebras_gold / workspace.bebras_audit.\n"
+              "3. K-anonymat : toute agrégation/requête respecte k >= 5.\n"
+              "Réponds en français de façon concise et termine OBLIGATOIREMENT par une ligne exacte :\n"
+              "VERDICT: APPROVE  ou  VERDICT: REQUEST_CHANGES"
+          )
+
+          user_prompt = (
+              f"Analyse ce diff de PR {'(tronqué à 12 000 caractères)' if truncated else ''} :\n\n```diff\n{diff_sample}\n```"
+          )
+
+          r = requests.post(
+              "https://api.groq.com/openai/v1/chat/completions",
+              headers={"Authorization": f"Bearer {os.environ['GROQ_API_KEY']}"},
+              json={
+                  "model": "openai/gpt-oss-120b",
+                  "messages": [
+                      {"role": "system", "content": system_prompt},
+                      {"role": "user", "content": user_prompt},
+                  ],
+                  "temperature": 0.1,
+                  "max_tokens": 900,
+              },
+              timeout=60,
+          )
+          r.raise_for_status()
+          review = r.json()["choices"][0]["message"]["content"]
+
+          # Poster le commentaire sur la PR
+          comment_url = f"https://api.github.com/repos/{os.environ['REPO']}/issues/{os.environ['PR_NUMBER']}/comments"
+          requests.post(
+              comment_url,
+              headers={
+                  "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
+                  "Accept": "application/vnd.github+json",
+              },
+              json={"body": f"## 🛡️ BI-Ops Guard — Revue automatique BEBRAS-MAS\n\n{review}"},
+              timeout=30,
+          ).raise_for_status()
+
+          print(review)
+          if "VERDICT: REQUEST_CHANGES" in review:
+              sys.exit(1)
+          EOF
